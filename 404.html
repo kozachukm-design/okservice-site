@@ -2,6 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="UTF-8">
+<script>(function(d){d.classList.add('js');setTimeout(function(){if(!document.querySelector('.reveal.in'))d.classList.remove('js')},4000)})(document.documentElement)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Сторінку не знайдено | OK Service</title>
 <meta name="robots" content="noindex">
@@ -273,9 +274,9 @@ footer{background:var(--ink);color:#c6d2dc;padding:40px 0 30px;font-size:.9rem}
   body{padding-bottom:70px}
 }
 
-.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
-.reveal.in{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+.js .reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.js .reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.js .reveal{opacity:1;transform:none;transition:none}}
 
 /* ===== МЕНЮ З ВИПАДНИМ СПИСКОМ ===== */
 .navdrop{position:relative}
@@ -325,6 +326,18 @@ footer{background:var(--ink);color:#c6d2dc;padding:40px 0 30px;font-size:.9rem}
   font-size:.78rem;letter-spacing:.06em;color:var(--muted)}
 .copied{display:inline-block;margin-left:.6em;font-size:.85rem;color:var(--coral);font-weight:600}
 
+/* вузькі телефони */
+.contact-grid>*,.cards>*{min-width:0}
+.crow .v{min-width:0;overflow-wrap:anywhere}
+@media(max-width:374px){
+  .nav>.btn{display:none}
+  .wrap{padding-left:16px;padding-right:16px}
+  .card{padding:20px 16px;overflow-wrap:anywhere}
+  .price-row{padding:14px 12px;gap:10px}
+  .price-row .pn{min-width:0;overflow-wrap:anywhere}
+  .cbox{padding:22px 18px}
+  .crow .k{min-width:84px}
+}
 </style>
 
 <style>
