@@ -11,8 +11,13 @@ OK Service — авто-збирач ноутбуків із Telegram-канал
 
 ВАЖЛИВО: чистка теки img/ видаляє ЛИШЕ файли виду 1234_0.jpg (фото ноутбуків).
 Будь-які інші файли не чіпаються. Фото для сайту лежать окремо в теці foto/.
+
+Крім карток, скрипт автоматично оновлює:
+  • перелік брендів у текстах сторінки /noutbuky-bu/ (лише ті, що є в наявності);
+  • розмітку товарів для Google між <!--PRODUCTS-LD:START-->…<!--PRODUCTS-LD:END-->;
+  • дати змін головної й каталогу у sitemap.xml.
 """
-import re, io, os, html, urllib.parse, requests
+import re, io, os, html, json, datetime, urllib.parse, requests
 from bs4 import BeautifulSoup
 from PIL import Image
 
@@ -30,6 +35,20 @@ INDEX_PHOTOS_PER_CARD = 1   # на головній — по одному фот
 IMG_DIR = "img"
 IMG_MAXSIDE = 1000
 IMG_QUALITY = 74
+SITE = "https://okservice.com.ua"
+SITEMAP = "sitemap.xml"
+# FULL_REFRESH=1 — заново завантажити всі фото (раз на день і при ручному запуску).
+# В інших запусках уже збережені фото не качаємо повторно: так швидше й менше запитів до Telegram.
+FULL_REFRESH = os.environ.get("FULL_REFRESH", "1") == "1"
+
+# Бренди, які скрипт уміє впізнати в назві: ключ — перше слово назви, значення — як писати на сайті
+BRANDS = {"hp": "HP", "dell": "Dell", "lenovo": "Lenovo", "thinkpad": "Lenovo", "acer": "Acer", "asus": "ASUS",
+          "msi": "MSI", "xiaomi": "Xiaomi", "redmibook": "Xiaomi", "apple": "Apple", "macbook": "Apple",
+          "fujitsu": "Fujitsu", "samsung": "Samsung", "toshiba": "Toshiba", "dynabook": "Dynabook",
+          "huawei": "Huawei", "honor": "Honor", "microsoft": "Microsoft", "surface": "Microsoft",
+          "razer": "Razer", "gigabyte": "Gigabyte", "lg": "LG", "sony": "Sony", "panasonic": "Panasonic",
+          "medion": "Medion", "alienware": "Alienware"}
+
 SKIP = ["продано", "prodano"]; RESERVED = ["резерв", "reserve"]
 
 # У каналі трапляються не лише ноутбуки: МФУ, монітор, зарядна станція, ПК.
@@ -175,6 +194,99 @@ def save_photo(url, pid, idx):
         return None
 
 
+def saved_photo(pid, idx):
+    """Уже збережене фото з теки img/ — або None, якщо його немає чи файл пошкоджений."""
+    fn = f"{IMG_DIR}/{pid}_{idx}.jpg"
+    try:
+        with Image.open(fn) as im:
+            return {"src": fn, "w": im.size[0], "h": im.size[1]}
+    except Exception:
+        return None
+
+
+def title_of(text):
+    return field(text, LB_MODEL) or next((clean(l)[:70] for l in text.splitlines() if clean(l) and ":" not in clean(l)[:24] and not clean(l).lower().startswith(("ціна", "вартість", "стан", "гарантія"))), "Товар")
+
+
+def is_reserved(text):
+    return any(w in text.lower()[:60] for w in RESERVED)
+
+
+def brand_of(title):
+    m = re.match(r"[A-Za-z]+", title.strip())
+    return BRANDS.get(m.group(0).lower(), "") if m else ""
+
+
+def brands_in_stock(items):
+    """Бренди з наявних ноутбуків: спершу ті, яких найбільше."""
+    cnt = {}
+    for it in items:
+        b = brand_of(title_of(it["text"]))
+        if b:
+            cnt[b] = cnt.get(b, 0) + 1
+    return [b for b, _ in sorted(cnt.items(), key=lambda x: (-x[1], x[0]))]
+
+
+def update_brands(src, brands):
+    """Підставляє наявні бренди у вступ і в описи сторінки каталогу."""
+    if not brands:
+        return src
+    src = re.sub(r'(<span id="brand-list">)[^<]*(</span>)',
+                 lambda m: m.group(1) + ", ".join(brands) + m.group(2), src)
+    # в описах для пошуку й соцмереж місця мало — перші п'ять
+    return re.sub(r'(content="Вживані ноутбуки зі США та Європи у Хмельницькому: )[^."]*(\.)',
+                  lambda m: m.group(1) + ", ".join(brands[:5]) + m.group(2), src)
+
+
+def products_ld(items):
+    """Розмітка schema.org: товар, ціна, стан «вживаний», наявність."""
+    out = []
+    for it in items:
+        text, title = it["text"], title_of(it["text"])
+        amount = re.sub(r"\D", "", price(text))
+        if not amount:
+            continue
+        specs = [field(text, l) for l in (LB_SCREEN, LB_CPU, LB_RAM, LB_STORAGE, LB_GPU)]
+        bat = battery(text)
+        p = {"@type": "Product", "name": title, "sku": str(it["pid"]),
+             "url": f"{SITE}/noutbuky-bu/#lap-{it['pid']}",
+             "description": "Вживаний ноутбук. " + "; ".join(x for x in specs if x)
+                            + (f"; акумулятор: {bat}" if bat else "") + ".",
+             "offers": {"@type": "Offer", "price": amount, "priceCurrency": "UAH",
+                        "itemCondition": "https://schema.org/UsedCondition",
+                        "availability": "https://schema.org/" + ("OutOfStock" if is_reserved(text) else "InStock"),
+                        "url": f"{SITE}/noutbuky-bu/#lap-{it['pid']}",
+                        "seller": {"@type": "Organization", "name": "OK Service"}}}
+        if brand_of(title):
+            p["brand"] = {"@type": "Brand", "name": brand_of(title)}
+        pics = [f"{SITE}/{x['src']}" for x in it.get("photos_local", [])]
+        if pics:
+            p["image"] = pics
+        out.append({"@type": "ListItem", "position": len(out) + 1, "item": p})
+    if not out:
+        return ""
+    data = {"@context": "https://schema.org", "@type": "ItemList", "name": "Б/в ноутбуки в наявності",
+            "numberOfItems": len(out), "itemListElement": out}
+    # «</» екрануємо, щоб текст з Telegram не міг закрити тег <script>
+    body = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    return f'<script type="application/ld+json">{body}</script>'
+
+
+def touch_sitemap(paths):
+    """Ставить сьогоднішню дату сторінкам, які справді змінилися."""
+    if not paths or not os.path.isfile(SITEMAP):
+        return
+    src = open(SITEMAP, encoding="utf-8").read()
+    today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+    new = src
+    for p in paths:
+        new = re.sub(r"(<loc>" + re.escape(SITE + p) + r"</loc>\s*<lastmod>)[^<]*(</lastmod>)",
+                     lambda m: m.group(1) + today + m.group(2), new)
+    if new != src:
+        open(SITEMAP, "w", encoding="utf-8").write(new)
+        print("  sitemap: дати оновлено")
+
+
 def fmt_date(dt):
     m = re.match(r"(\d{4})-(\d{2})-(\d{2})", dt or "")
     return f"{m.group(3)}.{m.group(2)}.{m.group(1)}" if m else ""
@@ -183,7 +295,7 @@ def fmt_date(dt):
 def card(it, shop=False):
     """shop=True — картка для сторінки /noutbuky-bu/ (кнопка «Замовити» з копіюванням тексту)."""
     text = it["text"]
-    title = field(text, LB_MODEL) or next((clean(l)[:70] for l in text.splitlines() if clean(l) and ":" not in clean(l)[:24] and not clean(l).lower().startswith(("ціна", "вартість", "стан", "гарантія"))), "Товар")
+    title = title_of(text)
     pr = price(text)
     rows = [("Екран", field(text, LB_SCREEN)),
             ("Процесор", field(text, LB_CPU)),
@@ -200,7 +312,7 @@ def card(it, shop=False):
         for p in (it.get("photos_local", []) if shop else it.get("photos_local", [])[:INDEX_PHOTOS_PER_CARD])
     ) or '<img alt="Фото у Telegram">'
     date = fmt_date(it["date"])
-    resv = any(w in it["text"].lower()[:60] for w in RESERVED); date_html = ('<div class="lap-date" style="color:#C0392B;font-weight:700">● В резерві</div>' if resv else (f'<div class="lap-date">Додано {date}</div>' if date else ""))
+    resv = is_reserved(text); date_html = ('<div class="lap-date" style="color:#C0392B;font-weight:700">● В резерві</div>' if resv else (f'<div class="lap-date">Додано {date}</div>' if date else ""))
     post_url = f"https://t.me/{it['post']}"
 
     raw = (f"Добрий день! Цікавить {clean(title)} — {clean(pr)}. Бачу, що він у резерві — напишіть, будь ласка, якщо звільниться." if resv else f"Добрий день! Цікавить {clean(title)} — {clean(pr)}")
@@ -211,7 +323,9 @@ def card(it, shop=False):
     else:
         cta = f'<a class="btn btn-tg lap-order" href="https://t.me/{DM_USER}?text={urllib.parse.quote(raw)}" target="_blank" rel="noopener" data-msg="{html.escape(raw, quote=True)}">Забронювати</a>'
 
-    return f'''      <article class="lap">
+    # якір #lap-1234 — щоб на конкретний ноутбук можна було дати посилання (лише в каталозі)
+    anchor = f' id="lap-{it["pid"]}"' if shop else ""
+    return f'''      <article class="lap"{anchor}>
         <div class="lap-gallery">{imgs}</div>
         <div class="lap-body">
           {date_html}
@@ -249,6 +363,7 @@ def write_block(path, start, end, grid, label):
 
 
 def main():
+    before = {p: open(p, encoding="utf-8").read() for p in (INDEX, SHOP) if os.path.isfile(p)}
     items = collect()
     if not items:
         print("Не знайдено ноутбуків — сторінки не змінюю.")
@@ -258,7 +373,9 @@ def main():
     for it in items:
         local = []
         for idx, u in enumerate(it["photos"][:MAX_PHOTOS_PER_CARD]):
-            p = save_photo(u, it["pid"], idx)
+            old = saved_photo(it["pid"], idx)
+            # якщо Telegram не віддав фото — лишаємо попереднє, а не порожню картку
+            p = old if (old and not FULL_REFRESH) else (save_photo(u, it["pid"], idx) or old)
             if p:
                 local.append(p)
                 used.add(p["src"])
@@ -291,6 +408,21 @@ def main():
                  + "\n      </div>")
     write_block(SHOP, "<!--LAPTOPS40:START-->", "<!--LAPTOPS40:END-->",
                 grid_shop, f"магазин ({len(items)} шт.)")
+
+    # 3) бренди в текстах і розмітка товарів для Google
+    write_block(SHOP, "<!--PRODUCTS-LD:START-->", "<!--PRODUCTS-LD:END-->",
+                products_ld(items), "розмітка товарів")
+    if os.path.isfile(SHOP):
+        src = open(SHOP, encoding="utf-8").read()
+        new = update_brands(src, brands_in_stock(items))
+        if new != src:
+            open(SHOP, "w", encoding="utf-8").write(new)
+            print("  бренди в текстах: оновлено")
+
+    # 4) дати у sitemap — лише для сторінок, що змінилися
+    urls = {INDEX: "/", SHOP: "/noutbuky-bu/"}
+    touch_sitemap([urls[p] for p, old in before.items()
+                   if open(p, encoding="utf-8").read() != old])
 
     if not ok_index:
         print("! УВАГА: головну не оновлено. Перевір мітки LAPTOPS:START / LAPTOPS:END.")
