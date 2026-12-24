@@ -38,6 +38,8 @@
   --ice:#E0FBFC;        /* крижаний */
   --coral:#EE6C4D;      /* акцент */
   --coral-d:#D9542F;
+  --btn:#C9472B;        /* фон кнопок: білий текст читається (4,75:1) */
+  --btn-d:#B33F24;
   --bg:#F2F9FA;
   --surface:#FFFFFF;
   --line:#D3E2EA;
@@ -60,8 +62,9 @@ a{color:inherit;text-decoration:none}
   padding:.8em 1.25em;border-radius:11px;border:1.5px solid transparent;cursor:pointer;
   transition:transform .15s ease,box-shadow .15s ease,background .15s ease;line-height:1}
 .btn:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
-.btn-primary{background:var(--coral);color:#fff;box-shadow:0 6px 18px rgba(238,108,77,.30)}
-.btn-primary:hover{background:var(--coral-d);transform:translateY(-1px)}
+.btn-primary{background:var(--btn);color:#fff;box-shadow:0 6px 18px rgba(238,108,77,.30)}
+.navlinks a.btn-primary,.navlinks a.btn-primary:hover{color:#fff}
+.btn-primary:hover{background:var(--btn-d);transform:translateY(-1px)}
 .btn-ghost{background:#fff;color:var(--ink);border-color:var(--line)}
 .btn-ghost:hover{border-color:var(--steel);color:var(--steel);transform:translateY(-1px)}
 .btn-ig{background:var(--steel);color:#fff}
@@ -388,7 +391,7 @@ footer{background:var(--ink);color:#c6d2dc;padding:40px 0 30px;font-size:.9rem}
   <div class="wrap hero-grid">
     <div class="reveal in">
       <span class="eyebrow">Сервісний центр · Хмельницький · Соборна, 12</span>
-      <h1>Ремонт техніки та <span class="hl">продаж ноутбуків зі США і Європи</span></h1>
+      <h1>Ремонт техніки у Хмельницькому та <span class="hl">продаж ноутбуків зі США і Європи</span></h1>
       <p class="lead">Понад 10 років ремонтуємо телефони, ноутбуки, планшети та ПК. Продаємо перевірені вживані ноутбуки з ліцензійним Windows і гарантією. Доставка по всій Україні.</p>
       <div class="hero-cta">
         <a class="btn btn-primary" href="https://t.me/+380683627070" target="_blank" rel="noopener">Описати несправність</a>
@@ -682,7 +685,7 @@ footer{background:var(--ink);color:#c6d2dc;padding:40px 0 30px;font-size:.9rem}
       </div>
       <div class="price-note">
         <b>Кінцеву вартість встановлює інженер після діагностики.</b> Ціни не включають вартість деталей.<br>
-        <b>Діагностика — 200–350 грн</b>, лише якщо: виріб залишають на діагностику; ремонт виконано, але клієнт відмовляється (виріб повертається у попередній стан); після потрапляння рідини. Первинна діагностика — зазвичай 1–3 робочих дні; для складних несправностей — до 5 робочих днів.<br>
+        <b>Діагностика — 200–350 грн</b>, лише якщо: виріб залишають на діагностику; ремонт виконано, але клієнт відмовляється (виріб повертається у попередній стан); після потрапляння рідини. Первинна діагностика — зазвичай 1–3 робочі дні, для складних несправностей — до 5 робочих днів.<br>
         Ремонт телефонів, планшетів і ПК — вартість за запитом після огляду.
       </div>
     </div>
@@ -708,10 +711,10 @@ footer{background:var(--ink);color:#c6d2dc;padding:40px 0 30px;font-size:.9rem}
       <span class="eyebrow">Відгуки</span>
       <h2>Що кажуть наші клієнти</h2>
       <p>Нам довіряють ремонт техніки та купівлю ноутбуків. Будемо вдячні, якщо й ви поділитесь враженням у Google — це допомагає іншим знайти нас.</p>
-      <a class="grating" href="https://www.google.com/maps/search/?api=1&query=OK+Service+Соборна+12+Хмельницький" target="_blank" rel="noopener" aria-label="Рейтинг 4.6 з 5 на основі 86 відгуків у Google">
-        <span class="gr-num">4.6</span>
+      <a class="grating" href="https://www.google.com/maps/search/?api=1&query=OK+Service+Соборна+12+Хмельницький" target="_blank" rel="noopener" aria-label="Рейтинг 4.5 з 5 на основі 92 відгуків у Google">
+        <span class="gr-num">4.5</span>
         <span class="gr-stars">★★★★★</span>
-        <span class="gr-txt">86 відгуків в Google</span>
+        <span class="gr-txt">92 відгуки в Google</span>
       </a>
     </div>
     <div class="rev-grid">
@@ -743,7 +746,7 @@ footer{background:var(--ink);color:#c6d2dc;padding:40px 0 30px;font-size:.9rem}
       <article class="rcta reveal">
         <h3>Були у нас? Поділіться враженням</h3>
         <p>Ваш відгук у Google займе хвилину й дуже нам допоможе.</p>
-        <a class="btn btn-primary" href="https://www.google.com/maps/search/?api=1&query=OK+Service+Соборна+12+Хмельницький" target="_blank" rel="noopener"><span class="gicon">G</span> Залишити відгук у Google</a>
+        <a class="btn btn-primary" href="https://g.page/r/CQUgo47l0niTEBM/review" target="_blank" rel="noopener"><span class="gicon">G</span> Залишити відгук у Google</a>
       </article>
     </div>
   </div>
@@ -757,9 +760,9 @@ footer{background:var(--ink);color:#c6d2dc;padding:40px 0 30px;font-size:.9rem}
       <h2>Часті запитання</h2>
     </div>
     <div class="faq">
-      <details class="qa reveal"><summary>Скільки коштує діагностика та ремонт?<span class="plus">+</span></summary><div class="a">Перед початком ремонту ми завжди узгоджуємо з вами ціну та всі деталі. Ви платите лише за погоджені роботи — жодних несподіванок.</div></details>
+      <details class="qa reveal"><summary>Скільки коштує діагностика та ремонт?<span class="plus">+</span></summary><div class="a">Первинний огляд безкоштовний. Діагностика коштує 200–350 грн і береться лише у трьох випадках: якщо виріб залишають саме на діагностику; якщо ремонт виконано, але клієнт від нього відмовляється; після потрапляння рідини. Ціну ремонту завжди узгоджуємо з вами до початку робіт.</div></details>
       <details class="qa reveal"><summary>Чи є гарантія на ремонт?<span class="plus">+</span></summary><div class="a">Так, ми даємо гарантію на виконані роботи та встановлені запчастини. Термін залежить від типу ремонту — уточнюйте при здачі техніки.</div></details>
-      <details class="qa reveal"><summary>Скільки часу займає ремонт?<span class="plus">+</span></summary><div class="a">Прості роботи (заміна скла, акумулятора) — часто того ж дня. Складніший апаратний ремонт зазвичай займає 1–3 дні; остаточний термін визначаємо після діагностики.</div></details>
+      <details class="qa reveal"><summary>Скільки часу займає ремонт?<span class="plus">+</span></summary><div class="a">Прості роботи (заміна скла, акумулятора, чистка) — часто того ж дня. Складніший ремонт — зазвичай 1–3 робочі дні, складні випадки та замовні деталі — від 5 робочих днів. Точний термін називаємо після діагностики.</div></details>
       <details class="qa reveal"><summary>Ви приймаєте техніку з інших міст?<span class="plus">+</span></summary><div class="a">Так. Приймаємо техніку особисто або через Нову Пошту. Продаж ноутбуків — з доставкою по всій Україні Новою Поштою.</div></details>
       <details class="qa reveal"><summary>Чи робите гравіювання української розкладки?<span class="plus">+</span></summary><div class="a">Так. Виконуємо лазерне гравіювання символів української розкладки на клавіатуру ноутбука. За потреби — інші мови та символи. При купівлі ноутбука в нас гравіювання української розкладки безкоштовне.</div></details>
       <details class="qa reveal"><summary>Чи можна оплатити частинами?<span class="plus">+</span></summary><div class="a">Так. Доступна оплата частинами через ПУМБ — зручно розділити вартість покупки чи ремонту на кілька платежів.</div></details>
@@ -867,9 +870,9 @@ footer{background:var(--ink);color:#c6d2dc;padding:40px 0 30px;font-size:.9rem}
   "@context":"https://schema.org",
   "@type":"FAQPage",
   "mainEntity":[
-    {"@type":"Question","name":"Скільки коштує діагностика та ремонт?","acceptedAnswer":{"@type":"Answer","text":"Перед початком ремонту ми завжди узгоджуємо з вами ціну та всі деталі. Ви платите лише за погоджені роботи."}},
+    {"@type":"Question","name":"Скільки коштує діагностика та ремонт?","acceptedAnswer":{"@type":"Answer","text":"Первинний огляд безкоштовний. Діагностика коштує 200–350 грн і береться лише у трьох випадках: якщо виріб залишають саме на діагностику; якщо ремонт виконано, але клієнт від нього відмовляється; після потрапляння рідини. Ціну ремонту завжди узгоджуємо з вами до початку робіт."}},
     {"@type":"Question","name":"Чи є гарантія на ремонт?","acceptedAnswer":{"@type":"Answer","text":"Так, ми даємо гарантію на виконані роботи та встановлені запчастини. Термін залежить від типу ремонту."}},
-    {"@type":"Question","name":"Скільки часу займає ремонт?","acceptedAnswer":{"@type":"Answer","text":"Прості роботи часто того ж дня. Складніший апаратний ремонт зазвичай займає 1–3 дні; остаточний термін визначаємо після діагностики."}},
+    {"@type":"Question","name":"Скільки часу займає ремонт?","acceptedAnswer":{"@type":"Answer","text":"Прості роботи (заміна скла, акумулятора, чистка) — часто того ж дня. Складніший ремонт — зазвичай 1–3 робочі дні, складні випадки та замовні деталі — від 5 робочих днів. Точний термін називаємо після діагностики."}},
     {"@type":"Question","name":"Ви приймаєте техніку з інших міст?","acceptedAnswer":{"@type":"Answer","text":"Так. Приймаємо техніку особисто або через Нову Пошту. Продаж ноутбуків — з доставкою по всій Україні."}},
     {"@type":"Question","name":"Чи робите гравіювання української розкладки?","acceptedAnswer":{"@type":"Answer","text":"Так. Виконуємо лазерне гравіювання символів української розкладки на клавіатуру. За потреби — інші мови та символи. При купівлі ноутбука в нас гравіювання безкоштовне."}},
     {"@type":"Question","name":"Вживані ноутбуки зі США та Європи — це надійно?","acceptedAnswer":{"@type":"Answer","text":"Так. Ми перевіряємо кожен ноутбук, чесно описуємо стан, ставимо ліцензійний Windows і даємо гарантію. Можна оглянути й протестувати перед покупкою."}},

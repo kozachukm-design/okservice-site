@@ -28,6 +28,20 @@
     return r.toLowerCase();
   }
 
+  /* Ігровий ноутбук = ігрова відеокарта, а не просто слово GeForce у характеристиках.
+     Так: RTX 20xx–50xx, GTX 950 і новіші, Radeon RX 5xx–9xxx, Intel Arc A3–A7/B5–B7.
+     Ні: старі GT 540M, офісні MX, робочі Quadro та RTX A2000.
+     Якщо відеокарту не вказано — дивимось на ігрову серію в назві. */
+  function isGaming(video, title) {
+    if (/quadro|rtx\s*(pro|a\d{3,4})|rtx\s*\d{4}\s*ada/.test(video)) { return false; }
+    if (/rtx\s*[2-5]0[5-9]0/.test(video)) { return true; }
+    if (/gtx\s*(9[5-9]\d|1[06]\d{2})/.test(video)) { return true; }
+    if (/radeon\s*rx\s*\d{3,4}/.test(video) && !/vega/.test(video)) { return true; }
+    if (/arc\s*(a[357]\d{2}|b[57]\d{2})/.test(video)) { return true; }
+    if (video) { return false; }
+    return /predator|nitro|legion|loq|\brog\b|\btuf\b|omen|victus|cyborg|katana|alienware/.test(title);
+  }
+
   function init() {
     var grid = document.querySelector('#catalog .lap-grid');
     if (!grid) { return; }
@@ -64,7 +78,8 @@
       var pk = '';
       if (p !== null) { pk = p < 10000 ? 'p1' : (p < 20000 ? 'p2' : (p < 30000 ? 'p3' : 'p4')); }
       var g = videoOf(c);
-      var game = (g.indexOf('geforce') >= 0 || g.indexOf('rtx') >= 0 || g.indexOf('gtx') >= 0 || g.indexOf('radeon rx') >= 0) && g.indexOf('quadro') < 0;
+      var h3 = c.querySelector('h3');
+      var game = isGaming(g, h3 ? h3.textContent.toLowerCase() : '');
       var tk = game ? 't1' : ((p !== null && p < 10000) ? 't3' : 't2');
       c.setAttribute('data-p', pk);
       c.setAttribute('data-t', tk);

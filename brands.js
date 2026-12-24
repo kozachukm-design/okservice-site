@@ -111,6 +111,10 @@ if(btn){
     if(shown>=visible().length){ btn.blur(); }
   });
 }
+/* посилання на конкретний ноутбук, напр. /noutbuky-bu/#lap-1234: показати картку й прокрутити до неї */
+var target=/^#lap-\d+$/.test(location.hash) ? document.getElementById(location.hash.slice(1)) : null;
+if(target){ shown=Math.max(shown, Math.ceil((cards.indexOf(target)+1)/STEP)*STEP); }
 paint();
+if(target){ setTimeout(function(){ target.scrollIntoView({block:'center'}); }, 700); }
 }
 })();
