@@ -6,9 +6,9 @@ on:
       - build_catalog.py
       - .github/workflows/update.yml
   schedule:
-    - cron: "23 7 * * *"
-    - cron: "23 12 * * *"
-    - cron: "23 17 * * *"
+    # час у UTC; взимку це 09:23, 11:23 … 19:23 за Києвом (влітку на годину пізніше)
+    - cron: "23 7 * * *"          # перший запуск дня — з повним оновленням фото
+    - cron: "23 9-17/2 * * *"     # далі кожні 2 години — без повторного завантаження фото
   workflow_dispatch: {}       # кнопка «Run workflow» для ручного запуску
 
 permissions:
@@ -28,13 +28,15 @@ jobs:
         run: pip install requests beautifulsoup4 pillow
 
       - name: Зібрати ноутбуки
+        env:
+          FULL_REFRESH: ${{ github.event.schedule == '23 9-17/2 * * *' && '0' || '1' }}
         run: python build_catalog.py
 
       - name: Опублікувати зміни
         run: |
           git config user.name "okservice-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add -A index.html noutbuky-bu img
+          git add -A index.html noutbuky-bu img sitemap.xml
           if git diff --cached --quiet; then
             echo "Змін немає — нічого не публікую."
           else
