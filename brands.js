@@ -19,7 +19,7 @@ if(!grid){return;}
 var cards=Array.prototype.slice.call(grid.querySelectorAll('.lap'));
 if(!cards.length){return;}
 
-var STEP=6, active='', shown=STEP;
+var STEP=(window.innerWidth>=700?8:6), active='', shown=STEP;
 var counts={}, labels={}, order=[];
 /* Якщо марки немає у списку RULES — беремо перше латинське слово назви
    й робимо кнопку автоматично. Тобто нова марка з'явиться у фільтрі сама,
