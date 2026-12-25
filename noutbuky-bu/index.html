@@ -257,7 +257,8 @@ section{padding:74px 0}
 .qa summary:focus-visible{outline:3px solid var(--coral);outline-offset:-3px}
 .qa .plus{flex:0 0 auto;width:24px;height:24px;border-radius:6px;background:rgba(61,90,128,.10);color:var(--steel);display:grid;place-items:center;font-size:1.1rem;transition:transform .2s ease}
 .qa[open] .plus{transform:rotate(45deg);background:var(--coral);color:#fff}
-.qa .a{padding:0 22px 20px;color:var(--muted);font-size:.97rem}
+.qa-wrap{display:grid;gap:12px;max-width:840px}
+.qa .a,.qa .qa-body{padding:0 22px 20px;color:var(--muted);font-size:.97rem}
 
 .contact-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:28px;align-items:stretch}
 @media(max-width:820px){.contact-grid{grid-template-columns:1fr}}
@@ -1004,7 +1005,7 @@ footer{background:var(--ink);color:#c6d2dc;padding:40px 0 30px;font-size:.9rem}
       <details class="qa"><summary>Чи є ліцензійний Windows?<span class="plus">+</span></summary>
         <div class="qa-body">Так, на кожному ноутбуку встановлений ліцензійний Windows. Техніка готова до роботи одразу — нічого доналаштовувати не треба.</div></details>
       <details class="qa"><summary>Чи робите гравіювання української розкладки?<span class="plus">+</span></summary>
-        <div class="qa-body">Так. Окремо це коштує 350 грн за клавіатуру, а при купівлі ноутбука в нас гравіювання української розкладки безкоштовне.</div></details>
+        <div class="qa-body">Так. Окремо це коштує 500 грн за клавіатуру, а при купівлі ноутбука в нас гравіювання української розкладки безкоштовне.</div></details>
       <details class="qa"><summary>Чи приймаєте стару техніку в обмін?<span class="plus">+</span></summary>
         <div class="qa-body">Так, приймаємо стару техніку в обмін або купуємо на запчастини. Суму називаємо після огляду, бо вона залежить від стану й моделі.</div></details>
       <details class="qa"><summary>Як відбувається доставка?<span class="plus">+</span></summary>
@@ -1152,7 +1153,7 @@ footer{background:var(--ink);color:#c6d2dc;padding:40px 0 30px;font-size:.9rem}
     {"@type":"Question","name":"Що означає стан акумулятора 82%?","acceptedAnswer":{"@type":"Answer","text":"Це реальна ємність акумулятора відносно заводської. Ми вимірюємо її для кожного ноутбука й вказуємо чесно. За потреби акумулятор можна замінити."}},
     {"@type":"Question","name":"Чи можна оглянути ноутбук перед покупкою?","acceptedAnswer":{"@type":"Answer","text":"Так. Приходьте на вул. Соборна, 12 (БЦ «Домінант») — покажемо, увімкнемо, дамо протестувати."}},
     {"@type":"Question","name":"Чи є ліцензійний Windows?","acceptedAnswer":{"@type":"Answer","text":"Так, на кожному ноутбуку встановлений ліцензійний Windows. Техніка готова до роботи одразу."}},
-    {"@type":"Question","name":"Чи робите гравіювання української розкладки?","acceptedAnswer":{"@type":"Answer","text":"Так. Окремо це коштує 350 грн за клавіатуру, а при купівлі ноутбука в нас гравіювання безкоштовне."}},
+    {"@type":"Question","name":"Чи робите гравіювання української розкладки?","acceptedAnswer":{"@type":"Answer","text":"Так. Окремо це коштує 500 грн за клавіатуру, а при купівлі ноутбука в нас гравіювання безкоштовне."}},
     {"@type":"Question","name":"Чи приймаєте стару техніку в обмін?","acceptedAnswer":{"@type":"Answer","text":"Так, приймаємо стару техніку в обмін або купуємо на запчастини. Суму називаємо після огляду, бо вона залежить від стану й моделі."}},
     {"@type":"Question","name":"Як відбувається доставка?","acceptedAnswer":{"@type":"Answer","text":"Відправляємо Новою Поштою по всій Україні. Перед відправленням ноутбук тестуємо, фотографуємо й надійно пакуємо."}}
   ]
