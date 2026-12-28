@@ -72,7 +72,7 @@ summary{font-weight:600;padding:15px 0;cursor:pointer}.body{display:grid;gap:14p
 .f{display:grid;gap:5px;font-size:15px;color:var(--mut)}
 input[type=range]{padding:0;border:0;height:44px;accent-color:var(--blue)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-#save{min-height:60px;font-size:19px}
+#save{min-height:60px;font-size:19px}#cap{min-height:430px}
 </style>
 <div class="out" id="out" hidden>
 <section>
@@ -86,6 +86,12 @@ input[type=range]{padding:0;border:0;height:44px;accent-color:var(--blue)}
 <button type="button" class="main" id="save">Зберегти дві картинки</button>
 <p class="note" id="hint" hidden>У меню, що відкриється, виберіть «Зберегти зображення».</p>
 <p id="msg" role="status"></p>
+</section>
+<section id="capbox">
+<h2><label for="cap">4. Скопіюйте текст для допису</label></h2>
+<textarea id="cap" autocomplete="off" spellcheck="false"></textarea>
+<button type="button" id="copy">Скопіювати текст</button>
+<p id="cmsg" role="status"></p>
 </section>
 <details id="dpos"><summary>Посунути ноутбук</summary><div class="body">
 <label class="f" for="z">Розмір<input type="range" id="z" min="0" max="100" step="0.5"></label>
@@ -213,12 +219,20 @@ function passport(d,dark){
   const inner=R.reduce((s,r)=>s+(r[2]?88:47),0)+(d.bat?120:0),n=R.length+(d.bat?1:0),pad=Math.min(24,(1046-222-inner)/n/2-1);let y=222;
   const row=(a,b,c)=>{x.fillStyle=ln;x.fillRect(90,y,900,2);y+=2+pad;T(x,a,90,y+3.25,44,32,{c:mu});T(x,b,552,y,46,fit(x,b,438,38),{c:fg});if(c)T(x,c,552,y+46,42,fit(x,c,438,32),{c:mu});y+=(c?88:47)};
   for(const r of R){row(...r);y+=pad}
-  if(d.bat){row('Акумулятор',d.bat+NB+'%','від початкової ємності');x.fillStyle=ln;x.fillRect(552,y+18,438,14);x.fillStyle=dark?'#98C1D9':'#3D5A80';x.fillRect(552,y+18,438*Math.min(100,+d.bat||0)/100,14)}
+  if(d.bat){row('Акумулятор',d.bat+'%','від початкової ємності');x.fillStyle=ln;x.fillRect(552,y+18,438,14);x.fillStyle=dark?'#98C1D9':'#3D5A80';x.fillRect(552,y+18,438*Math.min(100,+d.bat||0)/100,14)}
   foot(x,d,['Гарантія','Ліцензійний Windows','Оплата частинами'],dark,dark?'#1F2733':'#EEF3F6');
+}
+/* ---------- Текст для допису ---------- */
+function caption(d,game){
+  const inch=parseFloat((d.scr.match(/^\d+(,\d)?/)||['0'])[0].replace(',','.'));
+  const first=game?`Ігровий ноутбук${d.gpu?' з '+d.gpu:''} 🎮`:d.scr2?'Ноутбук із сенсорним екраном 💻':inch&&inch<=14?'Компактний ноутбук, який зручно брати із собою 💻':'Ноутбук для навчання та роботи 💻';
+  const scr=d.scr.replace(/″ /,'″, ').replace(/ (IPS|OLED|TN|VA)\b/,', $1'),ram=(d.ram.match(/^\d+\s\S+/)||[d.ram])[0];
+  const L=[['Екран',[scr,d.scr2].filter(Boolean).join(', ')],['Процесор',d.cpu],['Відеокарта',game?[d.vid,(d.vid2||'').replace(/ відеопам.яті/,'')].filter(Boolean).join(', '):''],['Пам’ять',ram+(d.ram2?', є слот для розширення':'')],['Накопичувач',d.ssd+(d.ssd2?', є місце для ще одного':'')],['Акумулятор',d.bat?d.bat+'% від початкової ємності':'']].filter(a=>a[1]).map(a=>`• ${a[0]}: ${a[1]}`);
+  return[first,'',d.name,...L,'',...(d.price?[`Ціна: ${d.price} грн. Можна оплатити частинами: monobank або ПУМБ.`]:[]),'Ноутбук готовий до роботи: з ліцензійним Windows, гравіюванням української розкладки та гарантією.','','Завітайте, щоб оглянути його наживо, або напишіть: розповімо докладніше.','','📍 Хмельницький, вул. Соборна, 12, БЦ «Домінант»','📦 Відправляємо по Україні'].join('\n').replace(/\u00a0/g,' ');
 }
 /* ---------- 4. Екран ---------- */
 const DONE='Готово. У допис додайте спершу обкладинку, потім паспорт, далі звичайні фото.';
-let D=null,game=false,example=false,files=[],job=0,mode='';
+let capEd=false,D=null,game=false,example=false,files=[],job=0,mode='';
 const F=[['name','Назва'],['gpu','Відеокарта на обкладинці'],['price','Ціна, грн'],['cpu','Процесор'],['cpu2','Ядра й потоки'],['ram','Пам’ять'],['ram2','Пам’ять, другий рядок'],['ssd','Накопичувач'],['ssd2','Накопичувач, другий рядок'],['scr','Екран'],['scr2','Екран, другий рядок'],['vid','Відео'],['vid2','Відео, другий рядок'],['bat','Акумулятор, %']];
 $('fields').innerHTML=F.map(([k,l])=>`<label class="f" for="f_${k}">${l}<input id="f_${k}" autocomplete="off"${k==='bat'||k==='price'?' inputmode="numeric"':''}></label>`).join('');
 const say=t=>$('msg').textContent=t;
@@ -234,11 +248,11 @@ function warns(){
 }
 function draw(){
   $('out').hidden=!D&&!photo;if($('out').hidden)return;if(!D)D={...parse(''),warn:[]};
-  cover(D,game);passport(D,game);warns();$('norm').setAttribute('aria-pressed',!game);$('game').setAttribute('aria-pressed',game);
+  cover(D,game);passport(D,game);warns();$('capbox').hidden=!D.name;if(!capEd)$('cap').value=caption(D,game);$('norm').setAttribute('aria-pressed',!game);$('game').setAttribute('aria-pressed',game);
   $('dpos').hidden=!photo;$('save').disabled=true;files=[];const j=++job;clearTimeout(draw.t);
   if(photo&&D.name&&D.price)draw.t=setTimeout(async()=>{const nm=D.name.replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'')||'noutbuk',f=[];for(const n of[1,2]){const b=await new Promise(r=>$('c'+n).toBlob(r,'image/png'));if(j!==job)return;f.push(new File([b],`${nm}-${n}.png`,{type:'image/png'}))}files=f;$('save').disabled=false},250);
 }
-function setText(){const t=$('txt').value;D=t.trim()?parse(t):null;if(D){game=D.game;for(const[k]of F)$('f_'+k).value=D[k]||''}if(!D&&photo)D={...parse(''),warn:[]};say('');draw()}
+function setText(){capEd=false;$('cmsg').textContent='';const t=$('txt').value;D=t.trim()?parse(t):null;if(D){game=D.game;for(const[k]of F)$('f_'+k).value=D[k]||''}if(!D&&photo)D={...parse(''),warn:[]};say('');draw()}
 function load(src){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src})}
 async function setPhoto(src){try{const i=await load(src);photo=prep(i);place();$('pickt').textContent='Вибрати інше фото';say('');draw()}catch(e){$('out').hidden=false;if(!D)D=parse('');draw();say('Не вдалося відкрити це фото. Спробуйте інше.')}}
 $('txt').addEventListener('input',()=>{example=false;setText()});
@@ -252,7 +266,9 @@ $('z').addEventListener('input',()=>{const m=zmin(),o=pos.z,z=m*3**($('z').value
 $('px').addEventListener('input',()=>{const L=lims();pos.x=L.x0+$('px').value/100*-L.x0;clamp();draw()});
 $('py').addEventListener('input',()=>{const L=lims();pos.y=L.y0+(100-$('py').value)/100*(L.y1-L.y0);clamp();draw()});
 $('auto').addEventListener('click',()=>{pos={...base};sliders();draw()});
-$('next').addEventListener('click',()=>{D=null;photo=null;example=false;game=false;$('txt').value='';$('pickt').textContent='Вибрати фото';$('dpos').open=$('dedit').open=false;say('');draw();scrollTo(0,0)});
+$('cap').addEventListener('input',()=>{capEd=true;$('cmsg').textContent=''});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('cap').value)}catch(e){$('cap').focus();$('cap').select();try{if(!document.execCommand('copy'))throw 0}catch(_){$('cmsg').textContent='Текст виділено. Натисніть «Скопіювати» у меню над ним.';return}}$('cmsg').textContent='Скопійовано. Вставте текст у підпис до допису.'});
+$('next').addEventListener('click',()=>{capEd=false;$('cmsg').textContent='';D=null;photo=null;example=false;game=false;$('txt').value='';$('pickt').textContent='Вибрати фото';$('dpos').open=$('dedit').open=false;say('');draw();scrollTo(0,0)});
 $('save').addEventListener('click',async()=>{
   if(files.length<2)return;
   try{
