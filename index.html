@@ -362,6 +362,18 @@ footer{background:var(--ink);color:#c6d2dc;padding:40px 0 30px;font-size:.9rem}
   .crow .k{min-width:84px}
 }
 </style>
+<style>
+#porady{padding:64px 0 70px;scroll-margin-top:28px}
+.tips{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.tips a{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:border-color .2s,box-shadow .2s}
+.tips a:hover{border-color:var(--lblue);box-shadow:var(--shadow)}
+.tips a:focus-visible{outline:3px solid var(--steel);outline-offset:2px}
+.tips img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;background:#031324}
+.tips h3{font-size:1.06rem;line-height:1.35;font-weight:600;padding:15px 17px 18px}
+@media(max-width:1000px){.tips{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){#porady{padding:48px 0 54px}.tips{grid-template-columns:1fr;gap:12px}.tips a{flex-direction:row;align-items:center}.tips img{width:116px;height:92px;aspect-ratio:auto;flex:none}.tips h3{font-size:1rem;padding:10px 14px}}
+</style>
+<style>@media(min-width:821px) and (max-width:980px){.navlinks{gap:.8rem}.navlinks a,.navdrop-t{font-size:.86rem;white-space:nowrap}.navlinks>span{display:none}}</style>
 </head>
 <body>
 
@@ -389,6 +401,7 @@ footer{background:var(--ink);color:#c6d2dc;padding:40px 0 30px;font-size:.9rem}
       <span aria-hidden="true" style="width:1px;height:18px;background:rgba(41,50,65,.18);display:inline-block"></span><a href="/noutbuky-bu/" style="color:var(--steel);font-weight:600">Ноутбуки б/в</a>
       <a href="#prices">Ціни</a>
       <a href="#reviews">Відгуки</a>
+      <a href="#porady">Поради</a>
       <a href="#faq">Питання</a>
       <a href="#contacts">Контакти</a>
       <a class="btn btn-primary" href="tel:+380683627070">Подзвонити</a>
@@ -769,6 +782,22 @@ footer{background:var(--ink);color:#c6d2dc;padding:40px 0 30px;font-size:.9rem}
         <p>Ваш відгук у Google займе хвилину й дуже нам допоможе.</p>
         <a class="btn btn-primary" href="https://g.page/r/CQUgo47l0niTEBM/review" target="_blank" rel="noopener"><span class="gicon">G</span> Залишити відгук у Google</a>
       </article>
+    </div>
+  </div>
+</section>
+
+<!-- ПОРАДИ -->
+<section id="porady">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Корисне</span>
+      <h2>Поради від майстрів</h2>
+    </div>
+    <div class="tips">
+      <a class="reveal" href="/porady/zalyly-noutbuk/"><img src="/foto/porada-zalytyi-noutbuk.jpg" width="1080" height="680" loading="lazy" decoding="async" alt="Розлитий чай на клавіатурі ноутбука"><h3>Залили ноутбук: що робити одразу</h3></a>
+      <a class="reveal" href="/porady/noutbuk-halmuie/"><img src="/foto/porada-povilnyi-noutbuk.jpg" width="1080" height="660" loading="lazy" decoding="async" alt="Ноутбук на столі довго завантажується"><h3>Ноутбук гальмує: 10 способів його прискорити</h3></a>
+      <a class="reveal" href="/porady/yak-pereviryty-vzhyvanyi-noutbuk/"><img src="/foto/porada-vzhyvanyi-noutbuk.jpg" width="852" height="625" loading="lazy" decoding="async" alt="Перевірка кришки й петель вживаного ноутбука"><h3>Вживаний ноутбук: 7 перевірок перед оплатою</h3></a>
+      <a class="reveal" href="/porady/telefon-shvydko-sidaie/"><img src="/foto/porada-telefon-sidaie.jpg" width="1080" height="548" loading="lazy" decoding="async" alt="Розряджений телефон у руці, поруч кабель зарядки"><h3>Телефон швидко сідає: міняти батарею чи ні</h3></a>
     </div>
   </div>
 </section>
