@@ -81,7 +81,7 @@ LB_PRICE = ("Ціна", "Вартість")
 def clean(t):
     t = EMOJI.sub("", t or "")
     t = t.replace("\u2019", "'").replace("`", "'").replace("\u00b4", "'")
-    return re.sub(r"[ \t]{2,}", " ", t).strip(" \u00a0·-—:!")
+    return re.sub(r"[ \t]{2,}", " ", t).strip(" \u00a0·•▪-—:!")
 
 
 def esc(t):
@@ -106,7 +106,7 @@ def battery(text):
     mp = re.search(r"(\d{1,3})\s*%", val)
     if mp:
         n = int(mp.group(1))
-        out.append(f"стан {100-n}%" if re.search(r"знош|знос", line, re.I) else f"{n}%")
+        out.append(f"стан {100-n}%" if re.search(r"знош|знос", line, re.I) else f"стан {n}%" if re.search(r"початков", line, re.I) else f"{n}%")
     cap = re.search(r"(\d+)\s*(?:вт·год|вт|ват|wh)", val, re.I)
     if cap:
         out.append(f"{cap.group(1)} Вт·год")
@@ -205,7 +205,9 @@ def saved_photo(pid, idx):
 
 
 def title_of(text):
-    return field(text, LB_MODEL) or next((clean(l)[:70] for l in text.splitlines() if clean(l) and ":" not in clean(l)[:24] and not clean(l).lower().startswith(("ціна", "вартість", "стан", "гарантія"))), "Товар")
+    # старий вигляд допису: «Виробник: …»; новий: окремий рядок, що починається з бренду («HP ProBook 450 G7»)
+    branded = next((clean(l)[:70] for l in text.splitlines() if ":" not in l and brand_of(clean(l))), "")
+    return field(text, LB_MODEL) or branded or next((clean(l)[:70] for l in text.splitlines() if clean(l) and ":" not in clean(l)[:24] and not clean(l).lower().startswith(("ціна", "вартість", "стан", "гарантія"))), "Товар")
 
 
 def is_reserved(text):
