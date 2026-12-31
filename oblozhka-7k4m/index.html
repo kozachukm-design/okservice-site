@@ -41,6 +41,9 @@ main.wrap{display:grid;gap:36px;padding-top:28px;padding-bottom:56px}
 .row{display:flex;flex-wrap:wrap;gap:10px}.row>*{flex:1 1 150px}
 textarea{min-height:150px;resize:vertical;display:block}
 .pick input{position:absolute;opacity:0;width:1px;height:1px}
+#more{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}#more li{display:grid;gap:6px}
+#more .p{aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);background:#fff;overflow:hidden}#more.dark .p{background:#0B1626}
+#more .p canvas{border:0;background:none;width:100%;height:auto}#more .b{display:grid;grid-template-columns:1fr 1fr;gap:6px}#more .b button{min-height:44px;padding:0;border-width:1.5px;font-size:20px}
 @media(min-width:860px){main.wrap{grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:56px}}
 </style>
 <main class="wrap">
@@ -55,9 +58,16 @@ textarea{min-height:150px;resize:vertical;display:block}
 <div class="row"><button type="button" id="paste">Вставити скопійоване</button></div>
 </section>
 <section>
-<h2>2. Додайте фото</h2>
+<h2>2. Додайте фото для обкладинки</h2>
 <p class="note">Знімайте горизонтально: ноутбук прямо й по центру, екран увімкнений, позаду полиці з ноутбуками.</p>
 <label class="pick main" id="pickl"><span id="pickt">Вибрати фото</span><input type="file" id="file" accept="image/*"></label>
+</section>
+<section>
+<h2>3. Додайте решту фото</h2>
+<p class="note">Можна вибрати кілька відразу. Беріть оригінали з «Фото», а не з месенджера. Сторінка підготує їх під розмір обкладинки, щоб Instagram нічого не обрізав.</p>
+<label class="pick" id="morel"><span id="moret">Вибрати фото</span><input type="file" id="morefile" accept="image/*" multiple></label>
+<ol id="more" hidden></ol>
+<p id="mmsg" role="status" class="note"></p>
 </section>
 <section id="exs"><button type="button" id="ex">Показати на прикладі</button></section>
 </div>
@@ -77,7 +87,7 @@ input[type=range]{padding:0;border:0;height:44px;accent-color:var(--blue)}
 </style>
 <div class="out" id="out" hidden>
 <section>
-<h2>3. Перевірте й збережіть</h2>
+<h2>4. Перевірте й збережіть</h2>
 <div class="seg" role="group" aria-label="Вид обкладинки"><button type="button" id="norm" aria-pressed="true">Звичайний</button><button type="button" id="game" aria-pressed="false">Ігровий</button></div>
 <ul id="warn" hidden></ul>
 <div class="pics">
@@ -85,11 +95,11 @@ input[type=range]{padding:0;border:0;height:44px;accent-color:var(--blue)}
 <figure><canvas id="c2" width="1080" height="1350" role="img" aria-label="Паспорт ноутбука"></canvas><figcaption>Друге фото в дописі</figcaption></figure>
 </div>
 <button type="button" class="main" id="save">Зберегти дві картинки</button>
-<p class="note" id="hint" hidden>У меню, що відкриється, виберіть «Зберегти зображення».</p>
+<p class="note" id="hint" hidden>У меню, що відкриється, виберіть «Зберегти зображення», а не Instagram. Потім в Instagram позначте всі картинки відразу, по порядку.</p>
 <p id="msg" role="status"></p>
 </section>
 <section id="capbox">
-<h2><label for="cap">4. Скопіюйте текст для допису</label></h2>
+<h2><label for="cap">5. Скопіюйте текст для допису</label></h2>
 <textarea id="cap" autocomplete="off" spellcheck="false"></textarea>
 <button type="button" id="copy">Скопіювати текст</button>
 <p id="cmsg" role="status"></p>
@@ -230,11 +240,30 @@ function caption(d,game){
   return[first,'',d.name,...L,'',...(d.price?[`Ціна: ${d.price} грн. Можна оплатити частинами: monobank або ПУМБ.`]:[]),'Ноутбук готовий до роботи: з ліцензійним Windows, гравіюванням української розкладки та гарантією.','','Завітайте, щоб оглянути його наживо, або напишіть: розповімо докладніше.','','📍 Хмельницький, вул. Соборна, 12, БЦ «Домінант»','📦 Відправляємо по Україні'].join('\n').replace(/\u00a0/g,' ');
 }
 /* ---------- 4. Екран ---------- */
-const DONE='Готово. У допис додайте спершу обкладинку, потім паспорт, далі звичайні фото.';
+const DONE='Готово. В Instagram позначте всі картинки по порядку: обкладинка, характеристики, далі решта фото.';
 let capEd=false,D=null,game=false,example=false,files=[],job=0,mode='';
 const F=[['name','Назва'],['gpu','Відеокарта на обкладинці'],['price','Ціна, грн'],['cpu','Процесор'],['cpu2','Ядра й потоки'],['ram','Пам’ять'],['ram2','Пам’ять, другий рядок'],['ssd','Накопичувач'],['ssd2','Накопичувач, другий рядок'],['scr','Екран'],['scr2','Екран, другий рядок'],['vid','Відео'],['vid2','Відео, другий рядок'],['bat','Акумулятор, %']];
 $('fields').innerHTML=F.map(([k,l])=>`<label class="f" for="f_${k}">${l}<input id="f_${k}" autocomplete="off"${k==='bat'||k==='price'?' inputmode="numeric"':''}></label>`).join('');
 const say=t=>$('msg').textContent=t;
+/* решта фото: ціле фото в кадрі 4:5, кольори без змін */
+const MAX=18;let more=[];
+function fitPhoto(img){
+  const iw=img.naturalWidth,ih=img.naturalHeight,a=iw/ih,near=a>.7&&a<.86,k=near?Math.max(1080/iw,1350/ih):Math.min(1080/iw,1350/ih),w=near?1080:Math.round(iw*k),h=near?1350:Math.round(ih*k);
+  /* зменшуємо у два кроки, щоб дрібні деталі лишалися чіткими */
+  const q=Math.min(1,Math.max(k,Math.min(k*2,2160/iw,2700/ih))),m=mk(Math.round(iw*q),Math.round(ih*q)),y=m.getContext('2d');y.imageSmoothingQuality='high';y.drawImage(img,0,0,m.width,m.height);
+  const c=mk(w,h),x=c.getContext('2d'),s=k/q;x.imageSmoothingQuality='high';x.drawImage(m,(w-m.width*s)/2,(h-m.height*s)/2,m.width*s,m.height*s);m.width=m.height=0;
+  return{c,small:k>1.15};
+}
+const frame=o=>{const c=mk(1080,1350),x=c.getContext('2d');x.fillStyle=game?DARK:WHITE;x.fillRect(0,0,1080,1350);x.drawImage(o.c,Math.round((1080-o.c.width)/2),Math.round((1350-o.c.height)/2));return c};
+const total=()=>2+more.length,saveT=()=>more.length?`Зберегти ${total()} ${plural(total(),'картинку','картинки','картинок')}`:'Зберегти дві картинки';
+function list(t){
+  const L=$('more');L.hidden=!more.length;$('moret').textContent=more.length?'Додати ще фото':'Вибрати фото';
+  L.replaceChildren(...more.map((o,i)=>{const l=document.createElement('li'),p=document.createElement('div'),b=document.createElement('div');p.className='p';b.className='b';o.c.setAttribute('role','img');o.c.setAttribute('aria-label',`Фото ${i+3} у дописі`);p.append(o.c);
+    const bt=(s,n,fn,off)=>{const e=document.createElement('button');e.type='button';e.textContent=s;e.setAttribute('aria-label',n);e.disabled=!!off;e.onclick=fn;return e};
+    b.append(bt('←',`Пересунути фото ${i+3} ближче до початку`,()=>{[more[i-1],more[i]]=[more[i],more[i-1]];list();draw()},!i),bt('✕',`Прибрати фото ${i+3}`,()=>{more.splice(i,1);list();draw()}));l.append(p,b);return l}));
+  const s=more.map((o,i)=>o.small?i+1:0).filter(Boolean);
+  $('mmsg').textContent=t||(more.length?`Додано ${more.length} фото. У дописі буде ${total()} ${plural(total(),'картинка','картинки','картинок')}.`+(s.length?` Замалі й будуть нечіткими: ${s.join(', ')}. Краще взяти оригінал.`:''):'');
+}
 function warns(){
   const w=[...(D.warn||[])],miss=[['name','назву'],['price','ціну'],['cpu','процесор'],['ram','пам’ять'],['ssd','накопичувач'],['scr','екран'],['bat','стан акумулятора']].filter(([k])=>!D[k]).map(a=>a[1]);
   if(miss.length)w.unshift('Не вдалося знайти в описі: '+miss.join(', ')+'. Допишіть у «Виправити написи».');
@@ -248,15 +277,20 @@ function draw(){
   clearTimeout(draw.t);job++;
   $('out').hidden=!D&&!photo;if($('out').hidden)return;if(!D)D={...parse(''),warn:[]};
   cover(D,game);passport(D,game);warns();$('capbox').hidden=!D.name;if(!capEd)$('cap').value=caption(D,game);$('norm').setAttribute('aria-pressed',!game);$('game').setAttribute('aria-pressed',game);
-  $('dpos').hidden=!photo;$('save').disabled=true;files=[];const j=++job;clearTimeout(draw.t);
-  if(photo&&D.name&&D.price)draw.t=setTimeout(async()=>{const nm=D.name.replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'')||'noutbuk',f=[];for(const n of[1,2]){const b=await new Promise(r=>$('c'+n).toBlob(r,'image/png'));if(j!==job)return;f.push(new File([b],`${nm}-${n}.png`,{type:'image/png'}))}files=f;$('save').disabled=false},250);
+  $('more').classList.toggle('dark',game);$('save').textContent=saveT();$('dpos').hidden=!photo;$('save').disabled=true;files=[];const j=++job;clearTimeout(draw.t);
+  if(photo&&D.name&&D.price)draw.t=setTimeout(async()=>{const nm=D.name.replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'')||'noutbuk',f=[];for(const n of[1,2]){const b=await new Promise(r=>$('c'+n).toBlob(r,'image/png'));if(j!==job)return;f.push(new File([b],`${nm}-${n}.png`,{type:'image/png'}))}for(let i=0;i<more.length;i++){const c=frame(more[i]),b=await new Promise(r=>c.toBlob(r,'image/png'));c.width=c.height=0;if(j!==job)return;f.push(new File([b],`${nm}-${i+3}.png`,{type:'image/png'}))}files=f;$('save').disabled=false},250);
 }
 function setText(){capEd=false;$('cmsg').textContent='';const t=$('txt').value;D=t.trim()?parse(t):null;if(D){game=D.game;for(const[k]of F)$('f_'+k).value=D[k]||''}if(!D&&photo)D={...parse(''),warn:[]};say('');draw()}
 function load(src){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src})}
 async function setPhoto(src){try{const i=await load(src);photo=prep(i);place();$('pickt').textContent='Вибрати інше фото';say('');draw()}catch(e){$('out').hidden=false;if(!D)D=parse('');draw();say('Не вдалося відкрити це фото. Спробуйте інше.')}}
 $('txt').addEventListener('input',()=>{example=false;setText()});
 $('file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;if(example){example=false;$('txt').value='';setText()}const u=URL.createObjectURL(f);await setPhoto(u);URL.revokeObjectURL(u);e.target.value=''});
-$('ex').addEventListener('click',async()=>{example=true;$('txt').value=$('extxt').textContent;setText();await setPhoto(SAMPLE);say('Це приклад. Щоб зробити свою обкладинку, вставте опис і виберіть фото.');$('out').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})});
+$('morefile').addEventListener('change',async e=>{
+  const fs=[...e.target.files];if(!fs.length)return;if(example){example=false;photo=null;$('pickt').textContent='Вибрати фото';$('txt').value='';setText()}
+  let bad=0;const over=fs.length>MAX-more.length;$('save').disabled=true;$('mmsg').textContent='Готуємо фото…';
+  for(const f of fs.slice(0,MAX-more.length)){const u=URL.createObjectURL(f);try{more.push(fitPhoto(await load(u)))}catch(_){bad++}URL.revokeObjectURL(u)}
+  e.target.value='';list(over?`Можна додати до ${MAX} фото, зайві не додано.`:bad?'Деякі фото не вдалося відкрити. Спробуйте вибрати їх ще раз.':'');draw()});
+$('ex').addEventListener('click',async()=>{example=true;more=[];list();$('txt').value=$('extxt').textContent;setText();await setPhoto(SAMPLE);say('Це приклад. Щоб зробити свою обкладинку, вставте опис і виберіть фото.');$('out').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})});
 if(!navigator.clipboard?.readText)$('paste').hidden=true;
 $('paste').addEventListener('click',async()=>{try{const t=await navigator.clipboard.readText();if(t.trim()){example=false;$('txt').value=t;setText()}}catch(e){$('paste').hidden=true;$('txt').focus()}});
 $('fields').addEventListener('input',e=>{const k=e.target.id.slice(2);let v=e.target.value.trim();if(k==='price')v=v.replace(/\D/g,'').replace(/\B(?=(\d{3})+$)/g,NB);if(k==='bat')v=v.replace(/\D/g,'').slice(0,3);D[k]=v;D.warn=[];draw()});
@@ -267,9 +301,9 @@ $('py').addEventListener('input',()=>{const L=lims();pos.y=L.y0+(100-$('py').val
 $('auto').addEventListener('click',()=>{pos={...base};sliders();draw()});
 $('cap').addEventListener('input',()=>{capEd=true;$('cmsg').textContent=''});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('cap').value)}catch(e){$('cap').focus();$('cap').select();try{if(!document.execCommand('copy'))throw 0}catch(_){$('cmsg').textContent='Текст виділено. Натисніть «Скопіювати» у меню над ним.';return}}$('cmsg').textContent='Скопійовано. Вставте текст у підпис до допису.'});
-$('next').addEventListener('click',()=>{capEd=false;$('cmsg').textContent='';D=null;photo=null;example=false;game=false;$('txt').value='';$('pickt').textContent='Вибрати фото';$('dpos').open=$('dedit').open=false;say('');draw();scrollTo(0,0)});
+$('next').addEventListener('click',()=>{more=[];list();capEd=false;$('cmsg').textContent='';D=null;photo=null;example=false;game=false;$('txt').value='';$('pickt').textContent='Вибрати фото';$('dpos').open=$('dedit').open=false;say('');draw();scrollTo(0,0)});
 $('save').addEventListener('click',async()=>{
-  if(files.length<2)return;
+  if(files.length<total())return;
   try{
     if(navigator.canShare?.({files})){await navigator.share({files});say(DONE);return}
     for(const f of files){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}say('Картинки збережено в «Завантаження».');
